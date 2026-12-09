@@ -1,4 +1,4 @@
-import { portfolio } from '@/config/portfolio';
+import { portfolio, type RepoNaVitrine } from '@/config/portfolio';
 import type { LinguagensGitHub, Projeto, RepoGitHub } from './github-tipos';
 
 // Roda só no servidor (usa o token do env). Chamado de Server Components.
@@ -45,10 +45,14 @@ function indiceDestaque(nome: string): number {
   return portfolio.destaques.findIndex((d) => d.repo === nome);
 }
 
-// Allowlist: aparece quem está em `mostrar` ou é destaque. O resto (exercícios
-// de curso, o próprio site) fica fora sem precisar listar cada um.
+function noIndice(nome: string): RepoNaVitrine | undefined {
+  return portfolio.indice.find((d) => d.repo === nome);
+}
+
+// Allowlist: aparece quem é destaque ou está no índice. O resto (exercícios de
+// curso, o próprio site) fica fora sem precisar listar cada um.
 function deveMostrar(repo: RepoGitHub): boolean {
-  return portfolio.mostrar.includes(repo.name) || indiceDestaque(repo.name) >= 0;
+  return indiceDestaque(repo.name) >= 0 || noIndice(repo.name) !== undefined;
 }
 
 async function linguagensDo(repo: RepoGitHub): Promise<string[]> {
@@ -65,51 +69,67 @@ async function linguagensDo(repo: RepoGitHub): Promise<string[]> {
 
 function normalizar(repo: RepoGitHub, linguagens: string[]): Projeto {
   const idx = indiceDestaque(repo.name);
-  const custom = idx >= 0 ? portfolio.destaques[idx]?.descricao : undefined;
+  const config = idx >= 0 ? portfolio.destaques[idx] : noIndice(repo.name);
   return {
     nome: repo.name,
-    descricao: custom ?? repo.description,
+    titulo: config?.titulo,
+    descricao: config?.descricao ?? repo.description,
     url: repo.html_url,
     demo: repo.homepage && repo.homepage.trim() !== '' ? repo.homepage : null,
     linguagens,
     estrelas: repo.stargazers_count,
     atualizadoEm: repo.pushed_at,
     destaque: idx >= 0,
+    status: config?.status,
   };
 }
 
+// Peso de cada grupo entre os destaques: trabalho de cliente abre a lista
+// (software entregue diz mais a quem recruta do que projeto de estudo), depois
+// os repositórios na ordem do config, e por fim os projetos pessoais fechados.
+function grupo(p: Projeto): number {
+  if (p.origem === 'cliente') return 0;
+  if (p.origem === 'pessoal') return 2;
+  return 1;
+}
+
 function ordenar(a: Projeto, b: Projeto): number {
-  // Destaques primeiro, na ordem do config; depois estrelas; depois recência.
   if (a.destaque !== b.destaque) return a.destaque ? -1 : 1;
 
   if (a.destaque && b.destaque) {
-    // Entre os destaques, trabalho de cliente abre a lista: software entregue e
-    // em produção diz mais a quem recruta do que qualquer projeto de estudo.
-    if (a.privado !== b.privado) return a.privado ? -1 : 1;
+    if (grupo(a) !== grupo(b)) return grupo(a) - grupo(b);
     return indiceDestaque(a.nome) - indiceDestaque(b.nome);
   }
 
-  if (a.estrelas !== b.estrelas) return b.estrelas - a.estrelas;
-  return b.atualizadoEm.localeCompare(a.atualizadoEm);
+  // No índice, vale a ordem em que você listou no config.
+  const ordemA = portfolio.indice.findIndex((d) => d.repo === a.nome);
+  const ordemB = portfolio.indice.findIndex((d) => d.repo === b.nome);
+  return ordemA - ordemB;
 }
 
-// Sem a API: monta o mínimo a partir dos destaques do config para a página não
-// quebrar. É o "modo offline" — some assim que a API responder de novo.
+// Sem a API: monta o mínimo a partir do config para a página não quebrar. É o
+// "modo offline" — some assim que a API responder de novo.
 function fallbackDoConfig(): Projeto[] {
-  return portfolio.destaques.map((d) => ({
+  const montar = (d: RepoNaVitrine, destaque: boolean): Projeto => ({
     nome: d.repo,
+    titulo: d.titulo,
     descricao: d.descricao ?? null,
     url: `https://github.com/${portfolio.usuarioGitHub}/${d.repo}`,
     demo: null,
     linguagens: [],
     estrelas: 0,
     atualizadoEm: '',
-    destaque: true,
-  }));
+    destaque,
+    status: d.status,
+  });
+  return [
+    ...portfolio.destaques.map((d) => montar(d, true)),
+    ...portfolio.indice.map((d) => montar(d, false)),
+  ];
 }
 
-// Trabalho de cliente entra pelo config: o repositório é fechado, então não há
-// o que buscar na API.
+// Projetos sem repositório público entram pelo config: não há o que buscar na
+// API. Todos sobem como destaque.
 function projetosPrivados(): Projeto[] {
   return portfolio.projetosPrivados.map((p) => ({
     nome: p.nome,
@@ -118,10 +138,10 @@ function projetosPrivados(): Projeto[] {
     demo: p.demo ?? null,
     linguagens: p.stack,
     estrelas: 0,
-    // Sem data do GitHub; o desempate por recência não se aplica a estes.
     atualizadoEm: '',
-    destaque: p.destaque ?? false,
-    privado: true,
+    destaque: true,
+    origem: p.origem,
+    status: p.status,
   }));
 }
 
@@ -138,7 +158,9 @@ export async function buscarProjetos(): Promise<ResultadoProjetos> {
 
   if (!repos) {
     // Mesmo sem a API, o trabalho de cliente aparece: ele não depende dela.
-    return { projetos: [...projetosPrivados(), ...fallbackDoConfig()], offline: true };
+    const projetos = [...projetosPrivados(), ...fallbackDoConfig()];
+    projetos.sort(ordenar);
+    return { projetos, offline: true };
   }
 
   const visiveis = repos.filter(deveMostrar);

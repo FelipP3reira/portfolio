@@ -27,6 +27,8 @@ export type LinguagensGitHub = Record<string, number>;
  */
 export interface Projeto {
   nome: string;
+  // Nome de exibição do config; sem ele, o card deriva do nome do repo.
+  titulo?: string;
   descricao: string | null;
   // Nulo em trabalho de cliente: o código é privado, não há repositório aberto.
   url: string | null;
@@ -35,6 +37,8 @@ export interface Projeto {
   estrelas: number;
   atualizadoEm: string;
   destaque: boolean;
-  // Marca o trabalho feito para cliente, que ganha um selo próprio no card.
-  privado?: boolean;
+  // Sem repositório público: trabalho de cliente ou projeto pessoal fechado.
+  origem?: 'cliente' | 'pessoal';
+  // Selo curto, como "em produção" ou "em andamento".
+  status?: string;
 }

@@ -2,14 +2,16 @@
 
 Meu site de portfólio: uma vitrine dos projetos e da carreira, pensada para um
 recrutador entender quem eu sou em menos de dois minutos. O próprio site é uma
-amostra do trabalho — escuro, dev-focused, rápido.
+amostra do trabalho: composto como um livro-razão, em papel, tinta e caneta
+vermelha, rápido e sem template.
 
 ## Stack
 
 - **Next.js (App Router) + TypeScript** estrito, deploy na Vercel
 - **Tailwind CSS** (v4, sem config em JS — tokens no CSS)
-- **Geist / Geist Mono** via `next/font` (self-hosted, zero request externo)
-- **lucide-react** para ícones — a única dependência de UI
+- **Archivo** (variável, com eixo de largura) e **IBM Plex Mono** via
+  `next/font/google`, baixadas no build e servidas pelo próprio site
+- Nenhuma biblioteca de componentes: setas e marcadores são tipografia
 - Sem banco: os projetos vêm da **API pública do GitHub**; o resto de um config
   tipado no repo
 
@@ -24,9 +26,9 @@ npm run dev               # http://localhost:3000
 ## Editando o conteúdo
 
 Tudo que é seu vive em [`src/config/portfolio.ts`](src/config/portfolio.ts):
-bio, links, projetos em destaque (com descrição própria), a allowlist de quais
-repositórios mostrar, habilidades, certificados e o acento de cor. Nenhum texto
-fica preso em componente.
+bio, experiência, números do topo, projetos em destaque (com título e descrição
+próprios), o índice de outros repositórios, projetos sem repositório público
+(cliente ou pessoal), stack e formação. Nenhum texto fica preso em componente.
 
 ## Decisões
 
@@ -36,8 +38,15 @@ existe, sobe o limite de 60 para 5000 req/h; sem ele, o cache segura o limite
 não autenticado. Se a API falhar, a página não quebra — cai para os destaques
 do config.
 
-**Um acento só, dirigido pelo config.** O `data-acento` no `<html>` troca uma
-variável CSS; todo o resto lê dela. Trocar o tema é mudar uma linha.
+**Livro-razão em vez de cards.** Nada de grade de cards com brilho: cada seção
+é uma folha com régua cheia no topo, rótulo numerado à esquerda e conteúdo à
+direita. A régua dupla fecha um bloco (como o total de um balanço), a margem
+vermelha corre pela esquerda e a foto é impressa em preto e branco no papel. Dois
+temas, papel (padrão) e noite, trocados por `data-tema` no `<html>`; as cores
+vivem em variáveis CSS em `globals.css`.
+
+**Destaque e índice.** Os destaques aparecem com a descrição inteira; o resto
+entra num índice compacto que abre com `<details>`, sem JavaScript.
 
 ## Estado
 
