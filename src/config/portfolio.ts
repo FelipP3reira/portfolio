@@ -110,7 +110,7 @@ export const portfolio: Portfolio = {
     chamada:
       'Escrevo o lado do sistema que ninguém vê: a fila que não perde job, a prova que não abre duas vezes, o saldo que fecha com o extrato.',
     bio: [
-      'Sou desenvolvedor de sistemas na EnterScience desde julho de 2025. Lá passei por quatro projetos comerciais, do backend e da modelagem de dados às integrações e ao front, sempre com código em produção. O maior deles é a OnTest, um SaaS de avaliações escolares onde abri cerca de 117 pull requests entre abril e novembro de 2026: geração de questões com IA em fila, sessão única de prova com lock no Redis, PDFs em lote com Puppeteer, a migração de Laravel 11 para 13 e de Passport para Sanctum.',
+      'Sou desenvolvedor de sistemas na EnterScience desde julho de 2025. Lá passei por quatro projetos comerciais, do backend e da modelagem de dados às integrações e ao front, sempre com código em produção. O maior deles é a OnTest, um SaaS de avaliações escolares onde já abri cerca de 325 pull requests: geração de questões com IA em fila, sessão única de prova com lock no Redis, PDFs em lote com Puppeteer, a migração de Laravel 11 para 13 e de Passport para Sanctum.',
       'No dia a dia uso PHP/Laravel, Node/TypeScript, Python e C#/.NET, com SQL Server e PostgreSQL no banco e React/Next.js quando o trabalho chega no front. Fora do expediente, escrevo projetos que atacam um problema de cada vez — concorrência, idempotência, filas, cache, autenticação — e deixo as decisões registradas no README de cada um.',
       'Termino Análise e Desenvolvimento de Sistemas no IFSP em dezembro de 2026.',
     ],
@@ -134,10 +134,10 @@ export const portfolio: Portfolio = {
   },
 
   numeros: [
-    { valor: '117', rotulo: 'pull requests na OnTest, abr–nov/2026' },
-    { valor: '4', rotulo: 'projetos comerciais na EnterScience' },
-    { valor: '2', rotulo: 'sistemas meus em produção para clientes' },
-    { valor: '~100', rotulo: 'usuários nesses sistemas' },
+    { valor: '325', rotulo: 'pull requests na OnTest' },
+    { valor: '8', rotulo: 'projetos comerciais, na EnterScience e por fora' },
+    { valor: '6', rotulo: 'sistemas em produção para clientes de que participei' },
+    { valor: '828', rotulo: 'usuários nesses sistemas' },
   ],
 
   experiencia: [
@@ -153,7 +153,7 @@ export const portfolio: Portfolio = {
           tipo: 'SaaS de avaliações escolares',
           periodo: '04/2026 — atual',
           itens: [
-            'Cerca de 117 PRs entre a API Laravel, duas aplicações React e o microsserviço de e-mail; a maior parte integrada ao código principal.',
+            'Cerca de 325 PRs entre a API Laravel, duas aplicações React e o microsserviço de e-mail; a maior parte integrada ao código principal.',
             'Geração de questões com IA (OpenAI e Maritaca/Sabiá) a partir de prompt ou PDF/TXT, rodando em fila, com revisão humana, justificativa e classificação automática.',
             'Regras da prova online: sessão única por tentativa com lock distribuído no Redis, ordem de questões e alternativas decidida pelo servidor, conclusão e questões reportadas.',
             'Provas e folhas de resposta em PDF, em lote, com Puppeteer; integração com o microsserviço de e-mail, ativação de conta e troca de senha temporária.',
