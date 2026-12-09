@@ -116,7 +116,7 @@ export const portfolio: Portfolio = {
     ],
     notaDeMargem:
       'Antes do código, fui assistente financeiro: conciliação, controle de contas, planilha que precisa bater. Daí o gosto por ledger imutável e por saldo que se prova.',
-    localizacao: 'Barretos, SP · aberto a remoto',
+    localizacao: 'Aberto a remoto',
     foto: '/foto.jpg',
     agora: [
       { rotulo: 'Trabalho', valor: 'EnterScience — OnTest' },
