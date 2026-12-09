@@ -1,4 +1,5 @@
-import { Certificados } from '@/components/certificados';
+import { Experiencia } from '@/components/experiencia';
+import { Formacao } from '@/components/formacao';
 import { Habilidades } from '@/components/habilidades';
 import { Hero } from '@/components/hero';
 import { Projetos } from '@/components/projetos';
@@ -8,19 +9,15 @@ import { Sobre } from '@/components/sobre';
 export default function Pagina() {
   return (
     <>
-      {/* Hero fixo no fundo. */}
       <Hero />
-
-      {/* Conteúdo começa uma tela abaixo e desliza por cima do hero. */}
-      <div className="bg-fundo relative z-10 mt-[100dvh]">
-        <main id="conteudo">
-          <Sobre />
-          <Projetos />
-          <Habilidades />
-          <Certificados />
-        </main>
-        <Rodape />
-      </div>
+      <main id="conteudo" className="mt-16 sm:mt-24">
+        <Sobre />
+        <Experiencia />
+        <Projetos />
+        <Habilidades />
+        <Formacao />
+      </main>
+      <Rodape />
     </>
   );
 }

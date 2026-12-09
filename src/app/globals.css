@@ -1,65 +1,59 @@
 @import 'tailwindcss';
 
 /*
- * Dois temas, um acento. As cores neutras vêm do data-tema no <html> (escuro
- * por padrão) e o acento do data-acento — cada acento tem uma variante para o
- * fundo escuro e outra, mais fechada, para o claro (contraste AA sobre branco).
- * Trocar o tema é mudar um atributo; trocar o acento, uma linha no config.
+ * O site é composto como um livro-razão: papel, tinta e uma caneta vermelha.
+ * Réguas finas separam lançamentos, a régua dupla fecha um bloco (é como a
+ * contabilidade marca um total) e a margem vermelha corre pela esquerda.
+ * Dois temas — papel (padrão) e noite — trocados por data-tema no <html>.
  */
 @theme {
-  --color-fundo: var(--fundo);
-  --color-superficie: var(--superficie);
-  --color-superficie-alta: var(--superficie-alta);
-  --color-borda: var(--borda);
-  --color-texto: var(--texto);
-  --color-texto-suave: var(--texto-suave);
-  --color-texto-fraco: var(--texto-fraco);
-  --color-acento: var(--acento);
+  --color-papel: var(--papel);
+  --color-papel-2: var(--papel-2);
+  --color-tinta: var(--tinta);
+  --color-tinta-2: var(--tinta-2);
+  --color-tinta-3: var(--tinta-3);
+  --color-regua: var(--regua);
+  --color-caneta: var(--caneta);
+  --color-verde: var(--verde);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
-/* Tema escuro — o padrão. */
 :root,
-[data-tema='escuro'] {
-  --fundo: #09090b;
-  --superficie: #111114;
-  --superficie-alta: #17171b;
-  --borda: #23232a;
-  --texto: #e8e8ea;
-  --texto-suave: #a1a1aa;
-  --texto-fraco: #71717a;
-  --acento: var(--acento-escuro);
-  color-scheme: dark;
-}
-
-/* Tema claro. */
 [data-tema='claro'] {
-  --fundo: #fafafa;
-  --superficie: #ffffff;
-  --superficie-alta: #f4f4f5;
-  --borda: #e4e4e7;
-  --texto: #18181b;
-  --texto-suave: #3f3f46;
-  --texto-fraco: #52525b;
-  --acento: var(--acento-claro);
+  --papel: #f1ede4;
+  --papel-2: #e8e2d5;
+  --tinta: #161512;
+  --tinta-2: #45413a;
+  --tinta-3: #6b655b;
+  --regua: #cdc5b5;
+  --caneta: #b8321c;
+  --verde: #2d6a3a;
   color-scheme: light;
 }
 
-/* Acentos: uma variante para o fundo escuro, outra mais fechada para o claro. */
-:root,
-[data-acento='ciano'] {
-  --acento-escuro: #22d3ee;
-  --acento-claro: #0e7490;
+[data-tema='escuro'] {
+  --papel: #12110f;
+  --papel-2: #1c1a16;
+  --tinta: #ebe6da;
+  --tinta-2: #b9b2a5;
+  --tinta-3: #8d8679;
+  --regua: #35312a;
+  --caneta: #ff6b4f;
+  --verde: #7fc48c;
+  color-scheme: dark;
 }
-[data-acento='verde'] {
-  --acento-escuro: #34d399;
-  --acento-claro: #047857;
+
+/* Bloco invertido (tinta como fundo): a caneta troca para a do outro tema,
+ * senão o vermelho perde contraste. Sobrescreve a variável do Tailwind, que já
+ * foi resolvida no :root. */
+:root .invertido,
+[data-tema='claro'] .invertido {
+  --color-caneta: #ff6b4f;
 }
-[data-acento='ambar'] {
-  --acento-escuro: #fbbf24;
-  --acento-claro: #b45309;
+[data-tema='escuro'] .invertido {
+  --color-caneta: #b8321c;
 }
 
 html {
@@ -67,61 +61,112 @@ html {
 }
 
 body {
-  background-color: var(--color-fundo);
-  color: var(--color-texto);
+  background-color: var(--color-papel);
+  color: var(--color-tinta);
   font-family: var(--font-sans);
+  font-variation-settings: 'wdth' 100;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/* Foco visível no teclado — acessibilidade, nunca remover o outline sem trocar. */
+::selection {
+  background: var(--color-caneta);
+  color: var(--color-papel);
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-acento);
-  outline-offset: 2px;
-  border-radius: 2px;
+  outline: 2px solid var(--color-caneta);
+  outline-offset: 3px;
 }
 
-/* Cursor de terminal piscando — o toque dev do hero, com moderação. */
-@keyframes piscar {
-  0%,
-  49% {
-    opacity: 1;
+/* Margem vermelha dupla do papel contábil, só onde há espaço para ela. */
+@media (min-width: 1280px) {
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 2.25rem;
+    width: 4px;
+    border-left: 1px solid var(--color-caneta);
+    border-right: 1px solid var(--color-caneta);
+    opacity: 0.45;
+    pointer-events: none;
+    z-index: 50;
   }
-  50%,
-  100% {
-    opacity: 0;
+}
+
+@layer components {
+  /* Títulos estreitos e pesados, como cabeçalho carimbado de livro contábil. */
+  .estreito {
+    font-variation-settings: 'wdth' 62;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+
+  /* Régua dupla: fecha um bloco, como o sublinhado duplo de um total. */
+  .regua-dupla {
+    border-bottom: 3px double var(--color-tinta);
+  }
+
+  /* Link de texto sublinhado à mão: a linha engrossa no hover, sem animação. */
+  .sublinhado {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--color-regua);
+  }
+  .sublinhado:hover {
+    text-decoration-color: var(--color-caneta);
+    text-decoration-thickness: 2px;
+    color: var(--color-caneta);
+  }
+
+  /* Foto em tinta: preto e branco, impressa no papel. */
+  .foto-impressa {
+    filter: grayscale(1) contrast(1.08) brightness(1.04);
+    mix-blend-mode: multiply;
+  }
+  [data-tema='escuro'] .foto-impressa {
+    mix-blend-mode: normal;
+    filter: grayscale(1) contrast(1.05) brightness(0.92);
+  }
+
+  /* Carimbo levemente torto. */
+  .carimbo {
+    rotate: -6deg;
+    border: 2px solid var(--color-caneta);
+    color: var(--color-caneta);
+    box-shadow:
+      inset 0 0 0 2px var(--color-papel),
+      inset 0 0 0 3px var(--color-caneta);
   }
 }
-.cursor {
-  display: inline-block;
-  width: 0.6ch;
-  height: 1.1em;
-  translate: 0 0.15em;
-  background-color: var(--color-acento);
-  animation: piscar 1.1s steps(1) infinite;
+
+details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .sinal {
+  rotate: 45deg;
 }
 
-/* Fade-in de seção. Começa deslocado e transparente; o JS marca visível ao
- * entrar na tela. Sem JS, o <noscript> do layout força a visibilidade. */
-.revelar {
-  opacity: 0;
-  translate: 0 12px;
-  transition:
-    opacity 0.6s ease,
-    translate 0.6s ease;
-}
-.revelar[data-visivel='true'] {
-  opacity: 1;
-  translate: 0 0;
-}
-
-/* Respeita quem pediu menos movimento: corta transições e animações. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body::before,
+  .nao-imprimir {
+    display: none !important;
   }
 }

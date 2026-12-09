@@ -3,13 +3,15 @@ import { ImageResponse } from 'next/og';
 import { portfolio } from '@/config/portfolio';
 
 // Imagem que aparece quando o link é compartilhado (LinkedIn, etc). Gerada
-// estática no build. O texto é mantido sem acentos de propósito: a fonte
-// padrão do next/og não carrega glifos custom, então evitamos "tofu".
+// estática no build, no mesmo papel e tinta do site. O texto fica sem acentos
+// de propósito: a fonte padrão do next/og não traz os glifos, e evitamos "tofu".
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const alt = `${portfolio.perfil.nome} — Desenvolvedor Full Stack`;
 
-const ACENTO = '#22d3ee';
+const PAPEL = '#f1ede4';
+const TINTA = '#161512';
+const CANETA = '#b8321c';
 
 export default function OpengraphImage() {
   return new ImageResponse(
@@ -19,30 +21,63 @@ export default function OpengraphImage() {
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'center',
-        backgroundColor: '#09090b',
-        padding: '80px',
+        justifyContent: 'space-between',
+        backgroundColor: PAPEL,
+        color: TINTA,
+        padding: '64px 80px',
         fontFamily: 'sans-serif',
         position: 'relative',
       }}
     >
+      {/* Margem vermelha dupla do papel contábil. */}
       <div
         style={{
           position: 'absolute',
-          inset: 24,
-          border: '1px solid #23232a',
-          borderRadius: 20,
+          top: 0,
+          bottom: 0,
+          left: 36,
+          width: 6,
+          borderLeft: `2px solid ${CANETA}`,
+          borderRight: `2px solid ${CANETA}`,
+          opacity: 0.6,
         }}
       />
-      <div style={{ color: ACENTO, fontSize: 26, fontFamily: 'monospace' }}>
-        {`${portfolio.usuarioGitHub}@portfolio:~$ whoami`}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          fontFamily: 'monospace',
+          fontSize: 22,
+          borderBottom: `2px solid ${TINTA}`,
+          paddingBottom: 16,
+        }}
+      >
+        <span>DESENVOLVEDOR FULL STACK / BACKEND</span>
+        <span style={{ color: CANETA }}>PORTFOLIO</span>
       </div>
-      <div style={{ color: '#e8e8ea', fontSize: 84, fontWeight: 700, marginTop: 24 }}>
-        {portfolio.perfil.nome}
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div style={{ fontSize: 120, fontWeight: 800, lineHeight: 0.95, letterSpacing: -3 }}>
+          FELIPE
+        </div>
+        <div
+          style={{
+            fontSize: 120,
+            fontWeight: 800,
+            lineHeight: 0.95,
+            letterSpacing: -3,
+            color: CANETA,
+          }}
+        >
+          PEREIRA
+        </div>
       </div>
-      <div style={{ color: '#a1a1aa', fontSize: 38, marginTop: 8 }}>Desenvolvedor Full Stack</div>
-      <div style={{ color: '#71717a', fontSize: 26, fontFamily: 'monospace', marginTop: 40 }}>
-        PHP/Laravel · Node/TS · Python · React · PostgreSQL
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        {/* Régua dupla feita com duas linhas: o next/og não desenha border double. */}
+        <div style={{ height: 2, backgroundColor: TINTA }} />
+        <div style={{ height: 2, backgroundColor: TINTA, marginTop: 3 }} />
+        <div style={{ fontFamily: 'monospace', fontSize: 24, paddingTop: 18 }}>
+          PHP/Laravel · Node/TS · Python · C#/.NET · PostgreSQL
+        </div>
       </div>
     </div>,
     size,
